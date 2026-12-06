@@ -1,57 +1,30 @@
 {
-  "name": "MATRIX4-XMD",
-  "description": "MATRIX4-XMD WhatsApp bot with MongoDB-backed sessions and channel auto-reactions",
-  "keywords": [
-    "MATRIX4-XMD",
-    "WhatsApp",
-    "MongoDB",
-    "Channel-Reaction"
-  ],
+  "name": "matrix4-xmd",
+  "description": "WhatsApp pairing bot with MongoDB session storage",
+  "logo": "https://i.ibb.co/sJPbYy1k/upload-1795538091082-90fef353-jpg.jpg",
+  "keywords": ["whatsapp", "bot", "matrix4"],
   "success_url": "/",
+  "stack": "heroku-24",
   "buildpacks": [
-    {
-      "url": "heroku/nodejs"
-    }
+    { "url": "heroku/nodejs" }
   ],
   "env": {
-    "PORT": {
-      "description": "Port for web app.4000,5000,3000... any!",
-      "value": "5000",
-      "required": false
-    },
     "MONGODB_URI": {
-      "description": "MongoDB Atlas connection URI (required; keep private)",
+      "description": "MongoDB connection string (mongodb+srv://...)",
       "required": true
     },
-    "MONGODB_DB": {
-      "description": "MongoDB database name",
-      "value": "rich_md",
+    "ADMIN_PIN": {
+      "description": "PIN ya kuingia kwenye ukurasa wa pairing (iwe ndefu)",
+      "required": true
+    },
+    "SESSION_SECRET": {
+      "description": "Imetengenezwa yenyewe",
+      "generator": "secret"
+    },
+    "CHANNEL_JIDS": {
+      "description": "Hiari: JID za channels (tenganisha kwa koma)",
+      "value": "120363429745743429@newsletter,120363431640811054@newsletter,120363431032163885@newsletter",
       "required": false
-    },
-    "BOT_NAME": {
-      "description": "Bot display name",
-      "value": "MATRIX4-XMD",
-      "required": false
-    },
-    "CHANNEL_JID": {
-      "description": "Primary WhatsApp Channel JID (the three auto-follow channels are fixed in main.js)",
-      "value": "120363429745743429@newsletter",
-      "required": false
-    },
-    "REACT_EMOJI": {
-      "description": "Emoji used for channel auto-reactions",
-      "value": "🫴",
-      "required": false
-    },
-    "BOT_OWNER": {
-      "description": "Owner WhatsApp number in international format (digits only)",
-      "required": false,
-      "value": "255674017300"
-    },
-    "OWNER_NAME": {
-      "description": "Owner display name (optional)",
-      "required": false,
-      "value": "CYBER MATRIX4"
     }
   }
 }
