@@ -10,7 +10,7 @@
     "node": "24.x"
   },
   "dependencies": {
-   "@whiskeysockets/baileys": "github:Jeliostarr/DEV-Baileys",
+    "@silatech/baileys": "github:siladata2/bailey",
     "axios": "^1.7.9",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
