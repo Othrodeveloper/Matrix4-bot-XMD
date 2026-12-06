@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f0c1a">
+<title>MATRIX4-XMD | Pair your WhatsApp</title>
+<style>
+:root{--bg:#0f0c1a;--panel:#18142a;--line:#322a4d;--ink:#f4f1ff;--mute:#a79dc0;--vio:#9b7bff;--vio2:#7a56f0;--ok:#4fe3a8;--warn:#ffb454;--bad:#ff6b81;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(900px 500px at 50% -10%,#3a2370 0,transparent 70%),var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.card{width:min(460px,100%);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px 24px;box-shadow:0 30px 80px #0009}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--vio),var(--vio2));font-weight:800;font-size:20px}
+h1{margin:0;font-size:21px;letter-spacing:.2px}
+.sub{margin:0 0 22px;color:var(--mute);font-size:14px}
+label{display:block;margin:0 0 7px;font-size:14px;font-weight:600}
+input,button{width:100%;font:inherit;border-radius:12px;padding:14px 15px}
+input{border:1px solid var(--line);background:#0f0c1a;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus-visible{border-color:var(--vio);box-shadow:0 0 0 3px #9b7bff33}
+button{border:0;margin-top:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--vio),var(--vio2));cursor:pointer;display:flex;justify-content:center;align-items:center;gap:9px}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button:active{transform:scale(.985)}
+button.ghost{background:#231d3a;color:var(--ink);font-weight:600}
+button.danger{background:transparent;color:var(--bad);border:1px solid #ff6b8144}
+button:disabled{opacity:.55;cursor:not-allowed}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:13px;color:var(--mute);margin:7px 0 0}
+.hidden{display:none!important}
+.status{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#120f20;margin-bottom:20px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}
+.status.connected .dot{background:var(--ok);box-shadow:0 0 0 4px #4fe3a822}
+.status.pairing .dot,.status.connecting .dot{background:var(--warn);animation:pulse 1.2s infinite}
+.status.logged_out .dot,.status.replaced .dot{background:var(--bad)}
+.status b{font-weight:600}.status small{display:block;color:var(--mute);font-size:13px}
+@keyframes pulse{50%{opacity:.35}}
+.codebox{margin:20px 0 4px;padding:18px 12px;border:1px dashed #5a4a8a;border-radius:16px;background:#120f20;text-align:center}
+.codebox p{margin:0 0 12px;font-size:13px;color:var(--mute)}
+.tiles{display:flex;justify-content:center;align-items:center;gap:6px}
+.tile{width:clamp(28px,9.5vw,38px);height:clamp(40px,13vw,52px);display:grid;place-items:center;border-radius:9px;background:#241c40;border:1px solid #4a3b78;font:700 clamp(19px,6vw,26px) ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d9c9ff}
+.dash{width:10px;height:3px;border-radius:2px;background:#5a4a8a;margin:0 2px}
+.tiles.empty .tile{color:#4a3b78}
+ol{margin:16px 0 0;padding-left:20px;color:var(--mute);font-size:14px}
+ol li{margin:3px 0}
+#msg{min-height:22px;margin:14px 0 0;font-size:14px;color:var(--mute)}
+#msg.err{color:var(--bad)}#msg.ok{color:var(--ok)}
+.spin{width:16px;height:16px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+footer{text-align:center;color:#7d7396;margin-top:22px;font-size:12px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand"><div class="logo">M</div><h1>MATRIX4-XMD</h1></div>
+  <p class="sub">Link your WhatsApp with a pairing code. Your session is stored safely in MongoDB.</p>
+
+  <section id="login">
+    <label for="pin">Admin PIN</label>
+    <input id="pin" type="password" autocomplete="current-password" placeholder="Enter your admin PIN">
+    <button id="loginBtn">Log in</button>
+  </section>
+
+  <section id="panel" class="hidden">
+    <div class="status" id="statusBox"><span class="dot"></span><div><b id="statusText">Checking…</b><small id="statusSub"></small></div></div>
+
+    <div id="pairForm">
+      <label for="number">WhatsApp number</label>
+      <input id="number" type="tel" inputmode="numeric" autocomplete="tel" placeholder="255712345678">
+      <p class="hint">Country code first, digits only: no “+”, spaces or leading 0.</p>
+      <button id="pairBtn">Get pairing code</button>
+    </div>
+
+    <div class="codebox hidden" id="codeBox">
+      <p>Your pairing code</p>
+      <div class="tiles" id="tiles"></div>
+      <button class="ghost" id="copyBtn">Copy code</button>
+      <ol>
+        <li>Open WhatsApp → <b>Settings → Linked devices</b></li>
+        <li>Tap <b>Link a device</b> → <b>Link with phone number instead</b></li>
+        <li>Enter the code above</li>
+      </ol>
+    </div>
+
+    <p id="msg" role="status" aria-live="polite"></p>
+
+    <div class="row">
+      <button class="ghost" id="refreshBtn">Refresh</button>
+      <button class="danger" id="resetBtn">Reset session</button>
+    </div>
+    <p class="hint">Bot commands: <b>.ping</b> and <b>.alive</b></p>
+    <button class="ghost" id="logoutBtn" style="margin-top:14px">Log out</button>
+  </section>
+  <footer>Powered By CYBER MATRIX4</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let auth = sessionStorage.getItem('sila_token') || '', poll = null, current = {};
+const LABELS = {
+  connected: ['Connected', 'Your bot is online.'],
+  pairing: ['Waiting for you', 'Enter the code in WhatsApp.'],
+  connecting: ['Connecting…', 'This usually takes a few seconds.'],
+  awaiting_pairing: ['Not linked', 'Enter your number to get a code.'],
+  disconnected: ['Offline', 'Trying to reconnect.'],
+  logged_out: ['Logged out', 'Pair again to continue.'],
+  replaced: ['Session replaced', 'It was opened on another server. Reset and pair again.']
+};
+
+function msg(t, kind = '') { const m = $('msg'); m.textContent = t || ''; m.className = kind; }
+function busy(btn, on, label) {
+  btn.disabled = on;
+  if (on) { btn.dataset.l = btn.textContent; btn.innerHTML = '<span class="spin"></span>' + (label || ''); }
+  else if (btn.dataset.l) btn.textContent = btn.dataset.l;
+}
+function view() { $('login').classList.toggle('hidden', !!auth); $('panel').classList.toggle('hidden', !auth); }
+function logout() { auth = ''; sessionStorage.removeItem('sila_token'); clearInterval(poll); view(); }
+
+async function api(path, method = 'GET', data) {
+  const r = await fetch('/api/' + path, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + auth }, body: data ? JSON.stringify(data) : undefined });
+  const v = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== 'login') { logout(); throw Error('Session expired. Log in again.'); }
+  if (!r.ok) throw Error(v.error || 'Request failed');
+  return v;
+}
+
+function drawCode(code) {
+  const t = $('tiles'); t.innerHTML = '';
+  const chars = (code || '').replace('-', '').split('');
+  chars.forEach((c, i) => {
+    if (i === 4) { const d = document.createElement('span'); d.className = 'dash'; t.appendChild(d); }
+    const s = document.createElement('span'); s.className = 'tile'; s.textContent = c; t.appendChild(s);
+  });
+}
+
+function render(d) {
+  current = d;
+  const [title, sub] = LABELS[d.status] || [d.status, ''];
+  $('statusBox').className = 'status ' + d.status;
+  $('statusText').textContent = title + (d.status === 'connected' && d.number ? ' · +' + d.number : '');
+  $('statusSub').textContent = sub;
+  const showCode = !!d.pairingCode && d.status === 'pairing';
+  $('codeBox').classList.toggle('hidden', !showCode);
+  if (showCode) drawCode(d.pairingCode);
+  $('pairForm').classList.toggle('hidden', d.status === 'connected');
+  if (d.status === 'connected') msg('WhatsApp linked successfully.', 'ok');
+  else if (d.status === 'pairing') $('pairBtn').textContent = 'Get a new code';
+}
+
+async function refresh(quiet) {
+  try { render(await api('status')); } catch (e) { if (!quiet) msg(e.message, 'err'); }
+}
+
+async function login() {
+  const b = $('loginBtn'); busy(b, true);
+  try {
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: $('pin').value }) });
+    const d = await r.json();
+    if (!r.ok) throw Error(d.error || 'Login failed');
+    auth = d.token; sessionStorage.setItem('sila_token', auth); $('pin').value = '';
+    start();
+  } catch (e) { alert(e.message); } finally { busy(b, false); }
+}
+
+async function pair() {
+  const num = $('number').value.replace(/\D/g, '');
+  if (num.length < 10 || num.length > 15) return msg('Enter the number with country code, e.g. 255712345678.', 'err');
+  const b = $('pairBtn'); busy(b, true, 'Requesting code…'); msg('');
+  try {
+    const d = await api('pair', 'POST', { number: num });
+    render(d);
+    if (d.already) msg('This bot is already linked.', 'ok');
+    else if (!d.pairingCode) msg('No code yet. Press Refresh in a moment.');
+  } catch (e) { msg(e.message, 'err'); } finally { busy(b, false); }
+}
+
+async function resetBot() {
+  if (!confirm('Delete the saved WhatsApp session? You will need to pair again.')) return;
+  try { await api('reset', 'POST'); msg('Session deleted.', 'ok'); refresh(true); } catch (e) { msg(e.message, 'err'); }
+}
+
+async function copyCode() {
+  const c = (current.pairingCode || '').replace('-', '');
+  try { await navigator.clipboard.writeText(c); msg('Code copied.', 'ok'); } catch { msg('Copy failed. Select the code manually.', 'err'); }
+}
+
+function start() { view(); refresh(); clearInterval(poll); poll = setInterval(() => refresh(true), 4000); }
+
+$('loginBtn').onclick = login;
+$('pin').onkeydown = e => { if (e.key === 'Enter') login(); };
+$('number').onkeydown = e => { if (e.key === 'Enter') pair(); };
+$('pairBtn').onclick = pair;
+$('refreshBtn').onclick = () => refresh();
+$('resetBtn').onclick = resetBot;
+$('copyBtn').onclick = copyCode;
+$('logoutBtn').onclick = logout;
+view(); if (auth) start();
+</script>
+</body>
+</html>
